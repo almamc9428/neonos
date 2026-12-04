@@ -1,0 +1,19 @@
+{
+  "name": "Purple Haze",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#120a1f",
+    "surface": "#1f1233",
+    "fg": "#efe3ff",
+    "muted": "#9a86b8",
+    "accent": "#b26bff",
+    "accent2": "#ff6bd5",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": true
+}

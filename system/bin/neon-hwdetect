@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""
+neon-hwdetect — looks at this computer's hardware and recommends a
+NeonOS performance profile ("low" or "high").
+
+It only READS files under /proc and /sys. It never changes anything,
+never needs root, and never sends data anywhere.
+
+Usage:
+    neon-hwdetect            # human-readable summary
+    neon-hwdetect --json     # machine-readable (used by Settings + neon-profile)
+    neon-hwdetect --root DIR # read a fake /proc,/sys tree (used by tests)
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+GPU_VENDORS = {"0x8086": "intel", "0x1002": "amd", "0x10de": "nvidia"}
+
+
+def read(root, path, default=""):
+    try:
+        with open(os.path.join(root, path.lstrip("/")), encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return default
+
+
+def cpu_info(root):
+    text = read(root, "/proc/cpuinfo")
+    model = ""
+    m = re.search(r"^model name\s*:\s*(.+)$", text, re.M)
+    if m:
+        model = m.group(1).strip()
+    threads = len(re.findall(r"^processor\s*:", text, re.M)) or (os.cpu_count() or 1)
+    return {"model": model or "Unknown CPU", "threads": threads}
+
+
+def ram_info(root):
+    text = read(root, "/proc/meminfo")
+    m = re.search(r"^MemTotal:\s*(\d+)\s*kB", text, re.M)
+    kb = int(m.group(1)) if m else 0
+    return {"total_mb": kb // 1024}
+
+
+def gpu_info(root):
+    gpus = []
+    drm = os.path.join(root, "sys/class/drm")
+    try:
+        cards = sorted(c for c in os.listdir(drm) if re.fullmatch(r"card\d+", c))
+    except OSError:
+        cards = []
+    for card in cards:
+        dev = os.path.join(drm, card, "device")
+        vendor_id = read(root, f"/sys/class/drm/{card}/device/vendor").strip()
+        driver = ""
+        drv_link = os.path.join(dev, "driver")
+        if os.path.islink(drv_link):
+            driver = os.path.basename(os.readlink(drv_link))
+        else:  # tests use a plain file instead of a symlink
+            driver = read(root, f"/sys/class/drm/{card}/device/driver_name").strip()
+        vendor = GPU_VENDORS.get(vendor_id, "other")
+        # A GPU sitting on the CPU's bus 00:02.0 is Intel's integrated one.
+        boot_vga = read(root, f"/sys/class/drm/{card}/device/boot_vga").strip() == "1"
+        integrated = vendor == "intel" or (vendor == "amd" and _amd_is_apu(root, card))
+        gpus.append({
+            "card": card, "vendor": vendor, "driver": driver or "none",
+            "integrated": integrated, "primary": boot_vga,
+        })
+    return gpus
+
+
+def _amd_is_apu(root, card):
+    # AMD APUs (integrated) report tiny dedicated VRAM (<= 2 GiB carve-out).
+    vram = read(root, f"/sys/class/drm/{card}/device/mem_info_vram_total").strip()
+    try:
+        return int(vram) <= 2 * 1024 ** 3
+    except ValueError:
+        return False
+
+
+def recommend(cpu, ram, gpus):
+    """Return (profile, reasons). Simple, explainable rules on purpose."""
+    reasons = []
+    ram_gb = ram["total_mb"] / 1024
+    discrete = [g for g in gpus if not g["integrated"] and g["vendor"] in ("amd", "nvidia")]
+    good_driver = [g for g in discrete if g["driver"] in ("amdgpu", "nvidia")]
+
+    if ram_gb < 7:
+        reasons.append(f"{ram_gb:.1f} GB RAM is below 8 GB")
+        return "low", reasons
+    if cpu["threads"] <= 4:
+        reasons.append(f"CPU has only {cpu['threads']} threads")
+        return "low", reasons
+    if discrete and not good_driver:
+        reasons.append("discrete GPU found but its full driver is not active "
+                       f"(driver: {discrete[0]['driver']})")
+        return "low", reasons
+    if good_driver:
+        reasons.append(f"{good_driver[0]['vendor'].upper()} GPU with '{good_driver[0]['driver']}' driver")
+        reasons.append(f"{ram_gb:.0f} GB RAM, {cpu['threads']} CPU threads")
+        return "high", reasons
+    if ram_gb >= 15 and cpu["threads"] >= 8:
+        reasons.append(f"strong integrated graphics system: {ram_gb:.0f} GB RAM, {cpu['threads']} threads")
+        return "high", reasons
+    reasons.append("integrated graphics with moderate RAM/CPU")
+    return "low", reasons
+
+
+def detect(root="/"):
+    cpu, ram, gpus = cpu_info(root), ram_info(root), gpu_info(root)
+    profile, reasons = recommend(cpu, ram, gpus)
+    battery = any(
+        read(root, f"/sys/class/power_supply/{p}/type").strip() == "Battery"
+        for p in _listdir(os.path.join(root, "sys/class/power_supply"))
+    )
+    return {"cpu": cpu, "ram": ram, "gpus": gpus, "battery": battery,
+            "recommended": profile, "reasons": reasons}
+
+
+def _listdir(path):
+    try:
+        return os.listdir(path)
+    except OSError:
+        return []
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--root", default="/")
+    args = ap.parse_args(argv)
+    info = detect(args.root)
+    if args.json:
+        print(json.dumps(info, indent=2))
+        return 0
+    print(f"CPU : {info['cpu']['model']} ({info['cpu']['threads']} threads)")
+    print(f"RAM : {info['ram']['total_mb']} MB")
+    for g in info["gpus"] or [{"vendor": "none", "driver": "-", "integrated": False, "card": "-"}]:
+        kind = "integrated" if g["integrated"] else "discrete"
+        print(f"GPU : {g['vendor']} ({kind}, driver: {g['driver']})")
+    print(f"Recommended profile: {info['recommended'].upper()}")
+    for r in info["reasons"]:
+        print(f"  - {r}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

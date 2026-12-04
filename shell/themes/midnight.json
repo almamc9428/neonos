@@ -1,0 +1,19 @@
+{
+  "name": "Midnight",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#05070d",
+    "surface": "#0f1422",
+    "fg": "#cdd6f4",
+    "muted": "#6c7593",
+    "accent": "#89b4fa",
+    "accent2": "#cba6f7",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": false
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Glass",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#0e1420",
+    "surface": "#1c2536",
+    "fg": "#f2f6ff",
+    "muted": "#93a0ba",
+    "accent": "#7dd3fc",
+    "accent2": "#c4b5fd",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": false
+}

@@ -1,0 +1,18 @@
+{
+  "id": "high",
+  "name": "High-End (Ultimate)",
+  "description": "Premium visual effects: blur, glass, advanced animations, wobbly windows.",
+  "settings": {
+    "animations": "advanced",
+    "animation_speed": 1.0,
+    "blur": true,
+    "shadows": true,
+    "wobbly": true,
+    "transparency": 0.72,
+    "dock_magnify": true,
+    "dock_hover_scale": 1.45,
+    "animated_wallpaper": false,
+    "stats_interval_ms": 1000,
+    "corner_radius": 16
+  }
+}

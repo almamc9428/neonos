@@ -1,0 +1,3 @@
+#!/bin/sh
+# neon-settings — opens NeonOS Settings.  Example: neon-settings --page users
+exec gjs -m /usr/share/neonos/shell/neon-settings.js "$@"

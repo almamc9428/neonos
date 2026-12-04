@@ -1,0 +1,19 @@
+{
+  "name": "Cyberpunk",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#0d0221",
+    "surface": "#1a0b3b",
+    "fg": "#f9f871",
+    "muted": "#a58fd1",
+    "accent": "#fcee0a",
+    "accent2": "#ff003c",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": true
+}

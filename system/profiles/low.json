@@ -1,0 +1,18 @@
+{
+  "id": "low",
+  "name": "Low-End (Efficient)",
+  "description": "Fast, efficient, and optimized. Made for Intel N100 / 4 GB RAM class machines.",
+  "settings": {
+    "animations": "minimal",
+    "animation_speed": 1.0,
+    "blur": false,
+    "shadows": false,
+    "wobbly": false,
+    "transparency": 0.96,
+    "dock_magnify": false,
+    "dock_hover_scale": 1.1,
+    "animated_wallpaper": false,
+    "stats_interval_ms": 2000,
+    "corner_radius": 12
+  }
+}

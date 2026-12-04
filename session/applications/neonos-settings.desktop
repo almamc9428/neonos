@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=NeonOS Settings
+Comment=Themes, dock, performance mode, user accounts, Wi-Fi, firewall and more
+Exec=neon-settings
+Icon=preferences-system
+Categories=Settings;DesktopSettings;
+Keywords=settings;preferences;theme;wallpaper;users;accounts;wifi;network;performance;firewall;

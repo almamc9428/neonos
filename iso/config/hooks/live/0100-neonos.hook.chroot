@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs inside the ISO's system while it is being built.
+set -e
+chmod 755 /usr/bin/neon-* /usr/lib/neonos/neon-helper
+chown root:root /usr/lib/neonos/neon-helper
+glib-compile-schemas /usr/share/glib-2.0/schemas
+# Firewall ON by default (blocks incoming, allows outgoing).
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+systemctl enable ufw.service || true
+# Check the shell's important dependency really got installed.
+test -e /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0 || { echo "ERROR: gtk4-layer-shell missing"; exit 1; }

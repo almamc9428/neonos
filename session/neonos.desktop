@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=NeonOS
+Comment=NeonOS desktop (Wayfire + NeonOS shell)
+Exec=neon-session
+Type=Application
+DesktopNames=NeonOS

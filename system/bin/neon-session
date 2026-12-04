@@ -1,0 +1,21 @@
+#!/bin/sh
+# neon-session — starts a NeonOS desktop. The login screen runs this.
+STATE="$HOME/.local/state/neonos"
+mkdir -p "$STATE"
+exec >"$STATE/session.log" 2>&1
+echo "NeonOS session start: $(date)"
+
+export XDG_CURRENT_DESKTOP=NeonOS:wlroots
+export XDG_SESSION_DESKTOP=neonos
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+# Create Documents, Downloads, Pictures... on first login.
+command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
+
+# Pick/refresh the performance profile + theme (writes ~/.config/wayfire.ini).
+neon-profile apply || echo "WARNING: neon-profile failed, using last config"
+
+exec wayfire -c "$HOME/.config/wayfire.ini"

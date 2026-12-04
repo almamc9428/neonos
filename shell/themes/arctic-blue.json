@@ -1,0 +1,19 @@
+{
+  "name": "Arctic Blue",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#0a1420",
+    "surface": "#13243a",
+    "fg": "#e3f2ff",
+    "muted": "#7b97b5",
+    "accent": "#5ec8ff",
+    "accent2": "#a6f0ff",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": false
+}

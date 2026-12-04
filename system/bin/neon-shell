@@ -1,0 +1,25 @@
+#!/bin/sh
+# neon-shell — starts the NeonOS top bar, dock and launcher.
+#   neon-shell                    (started automatically at login)
+#   neon-shell --toggle-launcher  (Super+Space)
+#   neon-shell --preview          (test inside any desktop, one window)
+JS=/usr/share/neonos/shell/neon-shell.js
+
+# gtk4-layer-shell must load before GTK talks to Wayland.
+for lib in /usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0 /usr/lib64/libgtk4-layer-shell.so.0 /usr/lib/libgtk4-layer-shell.so.0; do
+  if [ -e "$lib" ]; then export LD_PRELOAD="${LD_PRELOAD:+$LD_PRELOAD:}$lib"; break; fi
+done
+
+if [ $# -gt 0 ]; then exec gjs -m "$JS" "$@"; fi
+
+# No arguments = main shell. Restart it if it crashes (max 5 quick crashes).
+crashes=0
+while [ $crashes -lt 5 ]; do
+  start=$(date +%s)
+  gjs -m "$JS" && exit 0
+  [ $(( $(date +%s) - start )) -gt 30 ] && crashes=0
+  crashes=$((crashes + 1))
+  echo "neon-shell crashed (restart $crashes/5)" >&2
+  sleep 1
+done
+notify-send -u critical "NeonOS" "The desktop shell keeps crashing. See ~/.local/state/neonos/session.log" 2>/dev/null

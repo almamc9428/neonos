@@ -1,0 +1,546 @@
+#!/usr/bin/env python3
+"""
+neon-profile — the NeonOS performance-profile + theme engine (per user).
+
+Runs as the normal user. Never needs root. Only touches files in your
+own home folder:
+    ~/.config/neonos/config.json     your choices (profile, theme, dock, overrides)
+    ~/.config/neonos/effective.json  final resolved settings (read by the shell)
+    ~/.config/wayfire.ini            compositor config (window effects/animations)
+    ~/.config/mako/config            notification colours
+
+Commands:
+    neon-profile status [--json]
+    neon-profile set low|high|auto         switch profile (files/apps/accounts untouched)
+    neon-profile override KEY VALUE        override one setting for the active profile
+    neon-profile clear-override KEY|--all  remove override(s) for the active profile
+    neon-profile theme NAME                change theme (see `neon-profile themes`)
+    neon-profile themes                    list themes
+    neon-profile set-dock KEY VALUE        position|icon_size|spacing|autohide
+    neon-profile wallpaper FILE            set wallpaper (png/jpg/jpeg/webp)
+    neon-profile set-topbar a,b,c          top bar items: cpu,ram,network,volume,battery,profile
+    neon-profile set-input KEY VALUE       tap_to_click|natural_scroll on/off, mouse_speed -1..1
+    neon-profile set-lock MINUTES          auto-lock after N idle minutes (0 = never)
+    neon-profile apply                     regenerate all files (run at login)
+    neon-profile reset                     restore NeonOS defaults (keeps a backup)
+    neon-profile export FILE / import FILE personal configuration backup
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+DATA = os.environ.get("NEON_DATA", "/usr/share/neonos")
+HOME = os.path.expanduser("~")
+CFG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config")), "neonos")
+CFG = os.path.join(CFG_DIR, "config.json")
+EFFECTIVE = os.path.join(CFG_DIR, "effective.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+PROFILES = ("low", "high")
+ANIM_LEVELS = ("disabled", "minimal", "balanced", "advanced")
+# Allowed overrides and how to validate them. Anything else is rejected.
+SETTING_TYPES = {
+    "animations": ("enum", ANIM_LEVELS),
+    "animation_speed": ("float", (0.25, 3.0)),
+    "blur": ("bool", None),
+    "shadows": ("bool", None),
+    "wobbly": ("bool", None),
+    "transparency": ("float", (0.3, 1.0)),
+    "dock_magnify": ("bool", None),
+    "dock_hover_scale": ("float", (1.0, 2.0)),
+    "animated_wallpaper": ("bool", None),
+    "stats_interval_ms": ("int", (500, 10000)),
+    "corner_radius": ("int", (0, 32)),
+}
+DOCK_TYPES = {
+    "position": ("enum", ("bottom", "top", "left", "right")),
+    "icon_size": ("int", (24, 96)),
+    "spacing": ("int", (0, 32)),
+    "autohide": ("bool", None),
+}
+
+DEFAULT_CONFIG = {
+    "version": 1,
+    "profile": "auto",
+    "overrides": {"low": {}, "high": {}},
+    "theme": "neon-dark",
+    "wallpaper": "",
+    "dock": {
+        "position": "bottom", "icon_size": 48, "spacing": 6, "autohide": False,
+        "pinned": [
+            "firefox-esr.desktop", "thunar.desktop", "foot.desktop",
+            "org.xfce.mousepad.desktop", "org.wireshark.Wireshark.desktop",
+            "htop.desktop", "neonos-settings.desktop",
+        ],
+    },
+    "topbar": {"modules": ["cpu", "ram", "network", "volume", "battery", "profile", "clock"]},
+    "lock_minutes": 10,
+    "input": {"tap_to_click": True, "natural_scroll": False, "mouse_speed": 0.0},
+}
+INPUT_TYPES = {
+    "tap_to_click": ("bool", None),
+    "natural_scroll": ("bool", None),
+    "mouse_speed": ("float", (-1.0, 1.0)),
+}
+TOPBAR_MODULES = ("cpu", "ram", "network", "volume", "battery", "profile", "clock")
+WALLPAPER_EXT = (".png", ".jpg", ".jpeg", ".webp")
+
+
+class UserError(Exception):
+    pass
+
+
+# ---------- small helpers ----------
+
+def data_path(*parts):
+    """Find a data file: installed location first, then the source tree (dev mode)."""
+    for base in (DATA, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..")):
+        p = os.path.join(base, *parts)
+        if os.path.exists(p):
+            return p
+    raise UserError(f"missing data file: {'/'.join(parts)}")
+
+
+def load_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+    except json.JSONDecodeError as e:
+        raise UserError(f"{path} is damaged ({e}). Run `neon-profile reset` to fix.")
+
+
+def atomic_write(path, text):
+    """Write to a temp file then rename, so a crash never leaves half a file."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".neon-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def parse_value(kind, rule, raw):
+    if isinstance(raw, str):
+        raw_s = raw.strip().lower()
+    else:
+        raw_s = raw
+    try:
+        if kind == "bool":
+            if raw_s in (True, "true", "on", "yes", "1"):
+                return True
+            if raw_s in (False, "false", "off", "no", "0"):
+                return False
+            raise ValueError
+        if kind == "enum":
+            if raw_s in rule:
+                return raw_s
+            raise ValueError
+        val = float(raw_s) if kind == "float" else int(raw_s)
+        lo, hi = rule
+        if not lo <= val <= hi:
+            raise UserError(f"value must be between {lo} and {hi}")
+        return val
+    except (ValueError, TypeError):
+        allowed = "/".join(rule) if kind == "enum" else kind
+        raise UserError(f"bad value {raw!r} (expected {allowed})")
+
+
+def merge_defaults(cfg):
+    out = json.loads(json.dumps(DEFAULT_CONFIG))
+    for k, v in (cfg or {}).items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k].update(v)
+        else:
+            out[k] = v
+    for p in PROFILES:
+        out["overrides"].setdefault(p, {})
+    return out
+
+
+def load_config():
+    return merge_defaults(load_json(CFG, {}))
+
+
+def save_config(cfg):
+    atomic_write(CFG, json.dumps(cfg, indent=2) + "\n")
+
+
+# ---------- hardware + resolution ----------
+
+def hwdetect():
+    exe = os.path.join(HERE, "neon-hwdetect")
+    cmd = [sys.executable, exe, "--json"] if os.path.exists(exe) else ["neon-hwdetect", "--json"]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=10, check=True).stdout
+        return json.loads(out)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+        return {"recommended": "low", "reasons": ["hardware detection failed; using safe default"]}
+
+
+def resolve(cfg, hw=None):
+    choice = cfg.get("profile", "auto")
+    if choice == "auto":
+        hw = hw or hwdetect()
+        active = hw.get("recommended", "low")
+    else:
+        active = choice
+    if active not in PROFILES:
+        active = "low"
+    base = load_json(data_path("profiles", f"{active}.json"))
+    settings = dict(base["settings"])
+    overrides = cfg["overrides"].get(active, {})
+    settings.update({k: v for k, v in overrides.items() if k in SETTING_TYPES})
+    theme = load_theme(cfg.get("theme", "neon-dark"))
+    return {
+        "generated": int(time.time()),
+        "choice": choice, "profile": active, "profile_name": base["name"],
+        "auto_reasons": (hw or {}).get("reasons", []) if choice == "auto" else [],
+        "settings": settings, "overridden": sorted(overrides),
+        "theme": theme, "dock": cfg["dock"], "topbar": cfg["topbar"],
+        "wallpaper": cfg.get("wallpaper") or default_wallpaper(),
+        "lock_minutes": cfg.get("lock_minutes", 10),
+        "input": cfg["input"],
+    }
+
+
+def default_wallpaper():
+    try:
+        return data_path("wallpapers", "synthwave-horizon.png")
+    except UserError:
+        return ""
+
+
+def theme_dirs():
+    dirs = [os.path.join(CFG_DIR, "themes")]
+    for base in (os.path.join(DATA, "themes"), os.path.join(HERE, "..", "..", "shell", "themes")):
+        dirs.append(base)
+    return dirs
+
+
+def list_themes():
+    found = {}
+    for d in reversed(theme_dirs()):  # user themes win
+        if os.path.isdir(d):
+            for f in sorted(os.listdir(d)):
+                if f.endswith(".json"):
+                    t = load_json(os.path.join(d, f), {})
+                    found[f[:-5]] = t.get("name", f[:-5])
+    return found
+
+
+def load_theme(tid):
+    if not tid.replace("-", "").isalnum():
+        raise UserError("theme names may only use letters, digits and '-'")
+    for d in theme_dirs():
+        p = os.path.join(d, f"{tid}.json")
+        if os.path.exists(p):
+            t = load_json(p)
+            t["id"] = tid
+            return t
+    if tid != "neon-dark":
+        return load_theme("neon-dark")
+    raise UserError("default theme neon-dark is missing")
+
+
+# ---------- generated files ----------
+
+ANIM = {
+    # level: (open/close animation, duration ms)
+    "disabled": ("none", 0),
+    "minimal": ("fade", 120),
+    "balanced": ("fade", 200),
+    "advanced": ("zoom", 300),
+}
+
+
+def keyboard_layout():
+    try:
+        with open("/etc/default/keyboard", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("XKBLAYOUT="):
+                    return line.split("=", 1)[1].strip().strip('"') or "us"
+    except OSError:
+        pass
+    return "us"
+
+
+def wayfire_ini(eff):
+    s = eff["settings"]
+    c = eff["theme"]["colors"]
+    anim, ms = ANIM[s["animations"]]
+    ms = int(ms / max(s["animation_speed"], 0.25))
+    plugins = ["autostart", "command", "place", "move", "resize", "vswitch", "grid",
+               "decoration", "idle", "wm-actions", "switcher", "fast-switcher",
+               "alpha", "foreign-toplevel", "gtk-shell", "shortcuts-inhibit"]
+    if anim != "none":
+        plugins.append("animate")
+    if s["blur"]:
+        plugins.append("blur")
+    if s["wobbly"]:
+        plugins.append("wobbly")
+    if s["animations"] in ("balanced", "advanced"):
+        plugins += ["expo", "scale"]
+    wall = eff["wallpaper"]
+    bg_cmd = f"swaybg -m fill -i '{wall}'" if wall else f"swaybg -c '{c['bg']}'"
+    lock = f"swaylock -f -c {c['bg'].lstrip('#')}"
+    lines = [
+        "# Generated by neon-profile. Do not edit: change things in NeonOS Settings.",
+        f"# profile={eff['profile']} theme={eff['theme']['id']}",
+        "[core]",
+        "plugins = " + " ".join(plugins),
+        "vwidth = 4", "vheight = 1",
+        "preferred_decoration_mode = server",
+        "xwayland = true",
+        "",
+        "[input]",
+        f"xkb_layout = {keyboard_layout()}",
+        f"tap_to_click = {str(eff['input']['tap_to_click']).lower()}",
+        f"natural_scroll = {str(eff['input']['natural_scroll']).lower()}",
+        f"mouse_cursor_speed = {float(eff['input']['mouse_speed']):.2f}",
+        f"touchpad_cursor_speed = {float(eff['input']['mouse_speed']):.2f}",
+        "",
+        "[decoration]",
+        f"active_color = {c['accent']}FF",
+        f"inactive_color = {c['surface']}FF",
+        "border_size = 1", "title_height = 28",
+        "font = Inter 10",
+        "button_order = minimize maximize close",
+        "",
+        "[animate]",
+        f"open_animation = {anim}", f"close_animation = {anim}",
+        f"duration = {max(ms, 1)}ms circle",
+        "startup_duration = 0ms",
+        "",
+        "[blur]",
+        "method = kawase", "kawase_iterations = 3", "kawase_offset = 2.5",
+        'blur_by_default = (type is "toplevel") | (type is "panel")',
+        "",
+        "[wobbly]", "friction = 3.0", "spring_k = 8.0",
+        "",
+        "[autostart]",
+        "autostart_wf_shell = false",
+        f"background = {bg_cmd}",
+        "shell = neon-shell",
+        "notifications = mako",
+        "polkit = lxpolkit",
+        (f"idle = swayidle -w timeout {int(eff['lock_minutes']) * 60} '{lock}' before-sleep '{lock}' lock '{lock}'"
+         if eff.get("lock_minutes") else f"idle = swayidle -w before-sleep '{lock}' lock '{lock}'"),
+        "",
+        "[command]",
+        "binding_launcher = <super> KEY_SPACE",
+        "command_launcher = neon-shell --toggle-launcher",
+        "binding_terminal = <super> KEY_ENTER",
+        "command_terminal = foot",
+        "binding_files = <super> KEY_E",
+        "command_files = thunar",
+        "binding_settings = <super> KEY_I",
+        "command_settings = neon-settings",
+        "binding_lock = <super> KEY_L",
+        f"command_lock = {lock}",
+        "binding_screenshot = KEY_SYSRQ",
+        "command_screenshot = sh -c 'mkdir -p ~/Pictures && grim ~/Pictures/screenshot-$(date +%F-%H%M%S).png'",
+        "repeatable_binding_volume_up = KEY_VOLUMEUP",
+        "command_volume_up = wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+        "repeatable_binding_volume_down = KEY_VOLUMEDOWN",
+        "command_volume_down = wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+        "binding_mute = KEY_MUTE",
+        "command_mute = wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "repeatable_binding_light_up = KEY_BRIGHTNESSUP",
+        "command_light_up = brightnessctl set 5%+",
+        "repeatable_binding_light_down = KEY_BRIGHTNESSDOWN",
+        "command_light_down = brightnessctl set 5%-",
+        "",
+        "[wm-actions]",
+        "toggle_fullscreen = <super> KEY_F",
+        "",
+        "[expo]", "toggle = <super> KEY_TAB",
+        "[scale]", "toggle = <super> KEY_W",
+        "[switcher]", "next_view = <alt> KEY_TAB", "prev_view = <alt> <shift> KEY_TAB",
+        "[vswitch]",
+        "binding_left = <ctrl> <super> KEY_LEFT", "binding_right = <ctrl> <super> KEY_RIGHT",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def mako_config(eff):
+    c = eff["theme"]["colors"]
+    r = eff["settings"]["corner_radius"]
+    return (
+        "# Generated by neon-profile\n"
+        f"font=Inter 10\nbackground-color={c['surface']}F0\ntext-color={c['fg']}\n"
+        f"border-color={c['accent']}\nborder-size=1\nborder-radius={r}\n"
+        "width=360\npadding=12\nmargin=12\ndefault-timeout=6000\nanchor=top-right\n"
+        f"progress-color=over {c['accent']}\n"
+        "\n[mode=do-not-disturb]\ninvisible=1\n"
+    )
+
+
+def in_neonos_session():
+    return os.environ.get("XDG_CURRENT_DESKTOP", "").startswith("NeonOS") and bool(os.environ.get("WAYLAND_DISPLAY"))
+
+
+def restart_background(eff):
+    """Wayfire only starts swaybg once, so restart it when the wallpaper changes."""
+    if not in_neonos_session() or not shutil.which("swaybg"):
+        return
+    subprocess.run(["pkill", "-x", "-u", str(os.getuid()), "swaybg"], capture_output=True)
+    args = ["swaybg", "-m", "fill", "-i", eff["wallpaper"]] if eff["wallpaper"] else ["swaybg", "-c", eff["theme"]["colors"]["bg"]]
+    subprocess.Popen(args, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def apply(cfg=None, quiet=False):
+    cfg = cfg or load_config()
+    old = load_json(EFFECTIVE, {}) if os.path.exists(EFFECTIVE) else {}
+    eff = resolve(cfg)
+    atomic_write(EFFECTIVE, json.dumps(eff, indent=2) + "\n")
+    conf = os.path.dirname(CFG_DIR)
+    atomic_write(os.path.join(conf, "wayfire.ini"), wayfire_ini(eff))
+    atomic_write(os.path.join(conf, "mako", "config"), mako_config(eff))
+    # Tell running mako to reload (ignore if it isn't running).
+    if shutil.which("makoctl"):
+        subprocess.run(["makoctl", "reload"], capture_output=True)
+    if old and old.get("wallpaper") != eff["wallpaper"]:
+        restart_background(eff)
+    if not quiet:
+        print(f"Applied: profile {eff['profile'].upper()} ({eff['choice']}), theme {eff['theme']['id']}")
+    return eff
+
+
+# ---------- commands ----------
+
+def cmd_status(args):
+    eff = resolve(load_config())
+    if "--json" in args:
+        print(json.dumps(eff, indent=2))
+        return
+    print(f"Profile choice : {eff['choice']}")
+    print(f"Active profile : {eff['profile']} — {eff['profile_name']}")
+    for r in eff["auto_reasons"]:
+        print(f"   auto: {r}")
+    print(f"Theme          : {eff['theme']['id']}")
+    for k, v in eff["settings"].items():
+        mark = "  (your override)" if k in eff["overridden"] else ""
+        print(f"   {k:20} {v}{mark}")
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    cmd, args = argv[0], argv[1:]
+    try:
+        cfg = load_config()
+        if cmd == "status":
+            cmd_status(args)
+        elif cmd == "set":
+            if len(args) != 1 or args[0] not in PROFILES + ("auto",):
+                raise UserError("usage: neon-profile set low|high|auto")
+            cfg["profile"] = args[0]
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "override":
+            if len(args) != 2 or args[0] not in SETTING_TYPES:
+                raise UserError("usage: neon-profile override KEY VALUE; keys: " + ", ".join(SETTING_TYPES))
+            kind, rule = SETTING_TYPES[args[0]]
+            active = resolve(cfg)["profile"]
+            cfg["overrides"][active][args[0]] = parse_value(kind, rule, args[1])
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "clear-override":
+            active = resolve(cfg)["profile"]
+            if args == ["--all"]:
+                cfg["overrides"][active] = {}
+            elif len(args) == 1:
+                cfg["overrides"][active].pop(args[0], None)
+            else:
+                raise UserError("usage: neon-profile clear-override KEY|--all")
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "theme":
+            if len(args) != 1 or args[0] not in list_themes():
+                raise UserError("unknown theme. Options: " + ", ".join(list_themes()))
+            cfg["theme"] = args[0]
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "themes":
+            for tid, name in list_themes().items():
+                print(f"{tid:16} {name}")
+        elif cmd == "set-dock":
+            if len(args) != 2 or args[0] not in DOCK_TYPES:
+                raise UserError("usage: neon-profile set-dock position|icon_size|spacing|autohide VALUE")
+            kind, rule = DOCK_TYPES[args[0]]
+            cfg["dock"][args[0]] = parse_value(kind, rule, args[1])
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "wallpaper":
+            if len(args) != 1:
+                raise UserError("usage: neon-profile wallpaper FILE")
+            path = os.path.abspath(os.path.expanduser(args[0]))
+            if not path.lower().endswith(WALLPAPER_EXT) or not os.path.isfile(path):
+                raise UserError("wallpaper must be an existing .png/.jpg/.jpeg/.webp file")
+            if any(ch in path for ch in "'\"\n\\$`"):
+                raise UserError("wallpaper file name cannot contain quotes, $, ` or backslashes")
+            cfg["wallpaper"] = path
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "set-topbar":
+            mods = [m for m in (args[0].split(",") if len(args) == 1 else []) if m]
+            if not mods or any(m not in TOPBAR_MODULES for m in mods):
+                raise UserError("usage: neon-profile set-topbar " + ",".join(TOPBAR_MODULES))
+            if "clock" not in mods:
+                mods.append("clock")
+            cfg["topbar"]["modules"] = list(dict.fromkeys(mods))
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "set-input":
+            if len(args) != 2 or args[0] not in INPUT_TYPES:
+                raise UserError("usage: neon-profile set-input tap_to_click|natural_scroll|mouse_speed VALUE")
+            kind, rule = INPUT_TYPES[args[0]]
+            cfg["input"][args[0]] = parse_value(kind, rule, args[1])
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "set-lock":
+            if len(args) != 1:
+                raise UserError("usage: neon-profile set-lock MINUTES")
+            cfg["lock_minutes"] = parse_value("int", (0, 240), args[0])
+            save_config(cfg)
+            apply(cfg)
+        elif cmd == "apply":
+            apply(cfg, quiet="--quiet" in args)
+        elif cmd == "reset":
+            if os.path.exists(CFG):
+                shutil.copy2(CFG, CFG + f".backup-{int(time.time())}")
+            save_config(merge_defaults({}))
+            apply()
+        elif cmd == "export":
+            if len(args) != 1:
+                raise UserError("usage: neon-profile export FILE")
+            atomic_write(os.path.abspath(args[0]), json.dumps(cfg, indent=2) + "\n")
+            print(f"Exported to {args[0]}")
+        elif cmd == "import":
+            if len(args) != 1:
+                raise UserError("usage: neon-profile import FILE")
+            new = load_json(args[0])
+            if not isinstance(new, dict) or new.get("version") != 1:
+                raise UserError("that file is not a NeonOS config export")
+            new = merge_defaults(new)
+            resolve(new)  # validates theme/profile before saving
+            save_config(new)
+            apply(new)
+        else:
+            raise UserError(f"unknown command {cmd!r}. Try: neon-profile --help")
+    except UserError as e:
+        print(f"neon-profile: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

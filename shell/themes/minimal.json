@@ -1,0 +1,19 @@
+{
+  "name": "Minimal",
+  "version": 1,
+  "dark": true,
+  "colors": {
+    "bg": "#121212",
+    "surface": "#1d1d1d",
+    "fg": "#ededed",
+    "muted": "#8a8a8a",
+    "accent": "#ffffff",
+    "accent2": "#bdbdbd",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": false
+}

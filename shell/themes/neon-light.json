@@ -1,0 +1,19 @@
+{
+  "name": "Neon Light",
+  "version": 1,
+  "dark": false,
+  "colors": {
+    "bg": "#eef1f8",
+    "surface": "#ffffff",
+    "fg": "#141824",
+    "muted": "#5b6480",
+    "accent": "#0091ff",
+    "accent2": "#d1008f",
+    "danger": "#ff4d6d",
+    "ok": "#3ddc97",
+    "warn": "#ffb020"
+  },
+  "font": "Inter",
+  "mono_font": "JetBrains Mono",
+  "glow": false
+}
