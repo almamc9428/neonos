@@ -1,8 +1,12 @@
 #!/bin/sh
 # neon-session — starts a NeonOS desktop. The login screen runs this.
+# If the compositor crashes at start (common in virtual machines with
+# weak graphics), it retries automatically in a safe software mode.
 STATE="$HOME/.local/state/neonos"
 mkdir -p "$STATE"
-exec >"$STATE/session.log" 2>&1
+LOG="$STATE/session.log"
+[ -f "$LOG" ] && mv -f "$LOG" "$LOG.old"
+exec >"$LOG" 2>&1
 echo "NeonOS session start: $(date)"
 
 export XDG_CURRENT_DESKTOP=NeonOS:wlroots
@@ -12,10 +16,41 @@ export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM="wayland;xcb"
 export _JAVA_AWT_WM_NONREPARENTING=1
 
+VIRT="$(systemd-detect-virt 2>/dev/null || echo none)"
+echo "virtualization: $VIRT"
+echo "gpu: $(ls /dev/dri 2>/dev/null | tr '\n' ' ')"
+if [ "$VIRT" != "none" ]; then
+  # VMs: the mouse pointer is invisible/glitchy with hardware cursors.
+  export WLR_NO_HARDWARE_CURSORS=1
+fi
+
 # Create Documents, Downloads, Pictures... on first login.
 command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
 
 # Pick/refresh the performance profile + theme (writes ~/.config/wayfire.ini).
 neon-profile apply || echo "WARNING: neon-profile failed, using last config"
 
-exec wayfire -c "$HOME/.config/wayfire.ini"
+try_wayfire() {
+  echo "--- starting wayfire ($1) ---"
+  start=$(date +%s)
+  wayfire -c "$HOME/.config/wayfire.ini"
+  code=$?
+  echo "--- wayfire exited with code $code after $(( $(date +%s) - start ))s ---"
+  # A normal log-out after more than 15 seconds is not a crash.
+  [ $(( $(date +%s) - start )) -gt 15 ] && exit 0
+  return $code
+}
+
+try_wayfire "normal" && exit 0
+
+echo "Wayfire failed quickly. Retrying with safe software rendering + Low-End profile."
+# Wayfire needs OpenGL; force Mesa's software OpenGL (llvmpipe) instead of the GPU driver.
+export LIBGL_ALWAYS_SOFTWARE=1
+export WLR_RENDERER=gles2
+export WLR_NO_HARDWARE_CURSORS=1
+export GSK_RENDERER=cairo
+neon-profile set low >/dev/null 2>&1
+try_wayfire "safe mode" && exit 0
+
+echo "Wayfire failed in safe mode too. See the messages above."
+exit 1
