@@ -48,6 +48,23 @@ class Shell {
     const mon = Gio.AppInfoMonitor.get();
     mon.connect('changed', () => this.rebuild());
     (globalThis as any).__neonAppMon = mon;
+    // Screen resolution / monitor changes (VirtualBox window resize, new monitor):
+    // recreate the panels so they fit the new size.
+    const display = Gdk.Display.get_default();
+    const monitors = display.get_monitors();
+    let pending = 0;
+    const later = () => {
+      if (pending) GLib.source_remove(pending);
+      pending = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => { pending = 0; this.rebuild(); return GLib.SOURCE_REMOVE; });
+    };
+    const watch = () => {
+      for (let i = 0; i < monitors.get_n_items(); i++) {
+        const m = monitors.get_item(i);
+        if (!(m as any).__neonWatched) { (m as any).__neonWatched = true; m.connect('notify::geometry', later); }
+      }
+    };
+    monitors.connect('items-changed', () => { watch(); later(); });
+    watch();
   }
 
   private rebuild(): void {

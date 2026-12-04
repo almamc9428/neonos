@@ -143,13 +143,14 @@ for title, c in checks:
     report.write(f"\n===== {title}: {c}\n{run(c, 60)}\n"); report.flush()
 
 # Interact with the running desktop as the logged-in user.
-user_env = ("sudo -u admin env XDG_RUNTIME_DIR=/run/user/$(id -u admin) "
+user_env = ("timeout 20 sudo -u admin env XDG_RUNTIME_DIR=/run/user/$(id -u admin) "
+            "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u admin)/bus "
             "WAYLAND_DISPLAY=$(basename $(ls /run/user/$(id -u admin)/wayland-? 2>/dev/null | head -n1) 2>/dev/null) ")
 report.write("\n===== toggle launcher\n" + run(user_env + "neon-shell --toggle-launcher", 30) + "\n")
 time.sleep(6)
 shot("2-launcher")
 report.write("\n===== toggle launcher again\n" + run(user_env + "neon-shell --toggle-launcher", 30) + "\n")
-report.write("\n===== open settings\n" + run(user_env + "sh -c 'neon-settings --page performance >/tmp/settings.log 2>&1 &'", 30) + "\n")
+report.write("\n===== open settings\n" + run(user_env.replace("timeout 20 ", "") + "setsid -f neon-settings --page performance >/tmp/settings.log 2>&1", 30) + "\n")
 time.sleep(15)
 shot("3-settings")
 report.write("\n===== settings log\n" + run("cat /tmp/settings.log", 20) + "\n")

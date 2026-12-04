@@ -36,9 +36,9 @@ jobs:
           path: iso-dl
           run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
           github-token: ${{ github.token }}
-      - name: Boot test — VMware/VirtualBox-style graphics, no 3D
+      - name: Boot test — virtio GPU without 3D (like VirtualBox VMSVGA, 3D off)
         continue-on-error: true
-        run: python3 tools/boot-test.py iso-dl/*.iso results vmware
+        run: python3 tools/boot-test.py iso-dl/*.iso results virtio
       - name: Boot test — standard VGA
         continue-on-error: true
         run: python3 tools/boot-test.py iso-dl/*.iso results std

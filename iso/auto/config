@@ -14,5 +14,5 @@ lb config noauto \
   --firmware-binary true --firmware-chroot true \
   --security true --updates true \
   --apt-recommends false \
-  --bootappend-live "boot=live components quiet splash username=admin hostname=neonos locales=en_US.UTF-8 keyboard-layouts=${NEON_KEYBOARD:-us}" \
+  --bootappend-live "boot=live components quiet splash username=admin user-fullname=Admin hostname=neonos locales=en_US.UTF-8 keyboard-layouts=${NEON_KEYBOARD:-us}" \
   "${@}"

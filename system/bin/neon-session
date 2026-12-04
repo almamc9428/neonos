@@ -48,6 +48,7 @@ try_wayfire "normal" && exit 0
 echo "Wayfire failed quickly. Retrying with safe software rendering + Low-End profile."
 # Wayfire needs OpenGL; force Mesa's software OpenGL (llvmpipe) instead of the GPU driver.
 export LIBGL_ALWAYS_SOFTWARE=1
+export WLR_RENDERER_ALLOW_SOFTWARE=1
 export WLR_RENDERER=gles2
 export WLR_NO_HARDWARE_CURSORS=1
 export GSK_RENDERER=cairo
