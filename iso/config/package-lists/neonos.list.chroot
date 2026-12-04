@@ -30,6 +30,7 @@ amd64-microcode
 
 # ---- graphics / desktop foundation ----
 wayfire
+labwc
 xwayland
 xserver-xorg
 xserver-xorg-input-libinput

@@ -50,7 +50,16 @@ export WLR_RENDERER=gles2
 export WLR_NO_HARDWARE_CURSORS=1
 export GSK_RENDERER=cairo
 neon-profile set low >/dev/null 2>&1
-try_wayfire "safe mode" && exit 0
+try_wayfire "software OpenGL" && exit 0
 
-echo "Wayfire failed in safe mode too. See the messages above."
+# Last resort: labwc can draw without any 3D/OpenGL at all (pixman renderer).
+# Same NeonOS shell, dock, launcher and Settings; just no blur/zoom effects.
+if command -v labwc >/dev/null; then
+  echo "--- starting labwc safe mode (no 3D needed) ---"
+  unset LIBGL_ALWAYS_SOFTWARE
+  export WLR_RENDERER=pixman
+  export XDG_CURRENT_DESKTOP=NeonOS:wlroots:labwc
+  exec labwc
+fi
+echo "All desktop modes failed. See the messages above."
 exit 1
