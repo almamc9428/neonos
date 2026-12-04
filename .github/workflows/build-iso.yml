@@ -1,0 +1,54 @@
+name: Build NeonOS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      keyboard:
+        description: "Keyboard layout for the live USB (us, hu, de, gb, fr...)"
+        default: "us"
+        required: true
+  push:
+    tags: ["v*"]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test system tools (profiles, hardware detection, root helper)
+        run: chmod +x system/bin/* && python3 -m unittest discover -s system/tests -v
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Type-check and build the desktop shell
+        run: cd shell && npm ci && npm run check
+
+  iso:
+    needs: test
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Install build tools
+        run: apt-get update && apt-get install -y --no-install-recommends live-build nodejs npm git ca-certificates python3 xorriso
+      - uses: actions/checkout@v4
+      - name: Fix file permissions (GitHub web upload removes them)
+        run: chmod +x iso/build.sh iso/auto/* iso/config/hooks/live/* system/bin/*
+      - name: Build ISO
+        shell: bash
+        env:
+          NEON_KEYBOARD: ${{ github.event.inputs.keyboard || 'us' }}
+        run: ./iso/build.sh 2>&1 | tee iso/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neonos-iso
+          path: |
+            iso/neonos-*.iso
+            iso/neonos-*.sha256
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: iso/build.log
