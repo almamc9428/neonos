@@ -1,0 +1,345 @@
+[!p]104[?7h[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 neonos ttyS0
+
+neonos login: 
+neonos login: admin
+Password: 
+Linux neonos 6.12.118+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.118-1 (2026-11-20) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hadmin@neonos:~$ stty cols 250 -echo; export PAGER=cat SYSTEMD_PAGER=cat; export XDG_RUNTIME_DIR=/run/user/$(id -u)
+[?2004l[?2004hadmin@neonos:~$ [?2004l
+[4mSESSION[0m[4m [0m[4m UID[0m[4m [0m[4mUSER [0m[4m [0m[4mSEAT [0m[4m [0m[4mLEADER[0m[4m [0m[4mCLASS  [0m[4m [0m[4mTTY  [0m[4m [0m[4mIDLE[0m[4m [0m[4mSINCE[0m
+      1 1000 admin seat0 1399   user    [0;38:5:245m-    [0m no   [0;38:5:245m-    [0m
+      2 1000 admin [0;38:5:245m-    [0m 1408   manager [0;38:5:245m-    [0m no   [0;38:5:245m-    [0m
+      3 1000 admin seat0 1389   user    tty1  no   [0;38:5:245m-    [0m
+      4 1000 admin [0;38:5:245m-    [0m 1391   user    ttyS0 no   [0;38:5:245m-    [0m
+
+4 sessions listed.
+__DONE_1796423904570__
+[?2004hadmin@neonos:~$ [?2004l
+virtio_gpu            102400  8
+virtio_dma_buf         12288  1 virtio_gpu
+drm_shmem_helper       36864  2 virtio_gpu
+drm_kms_helper        253952  2 drm_shmem_helper,virtio_gpu
+drm                   774144  10 drm_kms_helper,drm_shmem_helper,virtio_gpu
+total 0
+drwxr-xr-x   3 root root        100 Dec  4 22:36 [0m[01;34m.[0m
+drwxr-xr-x  17 root root       3300 Dec  4 22:36 [01;34m..[0m
+drwxr-xr-x   2 root root         80 Dec  4 22:36 [01;34mby-path[0m
+crw-rw----+  1 root video  226,   0 Dec  4 22:36 [40;33;01mcard0[0m
+crw-rw----+  1 root render 226, 128 Dec  4 22:36 [40;33;01mrenderD128[0m
+kvm
+__DONE_1796423905070__
+[?2004hadmin@neonos:~$ [?2004l
+   1390 root      7348       01:27 /usr/sbin/lightdm
+   1399 root      8400       01:27 lightdm --session-child 10 14
+   1433 admin     1792       01:27 /bin/sh /usr/bin/neon-session
+   1467 admin     1792       01:27 /usr/bin/ssh-agent neon-session
+   1500 admin    141540      01:26 wayfire -c /home/admin/.config/wayfire.ini
+   1521 admin     1832       01:24 /bin/sh -c swaybg -m fill -i '/usr/share/neonos/wallpapers/synthwave-horizon.png'
+   1524 admin     8248       01:24 swaybg -m fill -i /usr/share/neonos/wallpapers/synthwave-horizon.png
+   1527 admin     1728       01:24 /bin/sh -c mako
+   1529 admin     8288       01:24 mako
+   1533 admin     1820       01:24 /bin/sh -c neon-shell
+   1536 admin     1940       01:24 /bin/sh /usr/bin/neon-shell
+   1543 admin    75536       01:24 gjs -m /usr/share/neonos/shell/neon-shell.js
+__DONE_1796423905570__
+[?2004hadmin@neonos:~$ [?2004l
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_lock is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_mute is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_screenshot is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_settings is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_terminal is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_volume_down is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/release_binding_volume_up is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_files is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_launcher is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_lock is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_mute is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_screenshot is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_settings is neither specified nor has a default value
+EE 04-12-26 22:37:00.919 - [src/compound-option.cpp:86] The option command/repeatable_binding_terminal is neither specified nor has a default value
+II 04-12-26 22:37:00.920 - [backend/headless/backend.c:67] Creating headless backend
+II 04-12-26 22:37:00.920 - [backend/headless/backend.c:17] Starting headless backend
+II 04-12-26 22:37:00.940 - [src/main.cpp:441] Using socket name wayland-1
+II 04-12-26 22:37:00.955 - [src/core/seat/input-manager.cpp:47] handle new input: Power Button, default mapping: Power Button
+II 04-12-26 22:37:00.965 - [src/core/seat/input-manager.cpp:47] handle new input: AT Translated Set 2 keyboard, default mapping: AT Translated Set 2 keyboard
+II 04-12-26 22:37:00.968 - [src/core/seat/input-manager.cpp:47] handle new input: VirtualPS/2 VMware VMMouse, default mapping: VirtualPS/2 VMware VMMouse
+II 04-12-26 22:37:00.968 - [src/core/seat/input-manager.cpp:47] handle new input: VirtualPS/2 VMware VMMouse, default mapping: VirtualPS/2 VMware VMMouse
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1703] Scanning DRM connectors on /dev/dri/card0
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1754] Found connector 'Virtual-1'
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1779] 'Virtual-1' connected
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1583] Detected modes:
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1280x800 @ 74.994 Hz (preferred)
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   5120x2160 @ 50.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   4096x2160 @ 50.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   3840x2160 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   3840x2160 @ 59.940 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   3840x2160 @ 50.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1920x1440 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   2560x1080 @ 50.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1856x1392 @ 59.995 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1792x1344 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   2048x1152 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1920x1200 @ 59.885 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1920x1080 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1920x1080 @ 50.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1600x1200 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1680x1050 @ 59.954 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1400x1050 @ 59.978 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1280x1024 @ 60.020 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1440x900 @ 59.887 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1280x960 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1360x768 @ 60.015 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1280x768 @ 59.870 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   1024x768 @ 60.004 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   800x600 @ 60.317 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   640x480 @ 60.000 Hz 
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1613]   640x480 @ 59.940 Hz 
+II 04-12-26 22:37:00.968 - [util/env.c:9] Loading WLR_NO_HARDWARE_CURSORS option: 1
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1633] Physical size: 320x200
+II 04-12-26 22:37:00.968 - [backend/drm/drm.c:1815] connector Virtual-1: Requesting modeset
+II 04-12-26 22:37:00.968 - [src/core/output-layout.cpp:1243] new output: Virtual-1 ("Red Hat, Inc. QEMU Monitor (null)")
+II 04-12-26 22:37:00.968 - [src/core/output-layout.cpp:526] loaded mode auto
+II 04-12-26 22:37:01.019 - [backend/drm/drm.c:917] connector Virtual-1: Modesetting with 1280x800 @ 74.994 Hz
+false
+false
+false
+(type equals variant: [type: string, value: toplevel] | (type equals variant: [type: string, value: x-or] & focusable equals variant: [type: bool, value: 1]))
+type equals variant: [type: string, value: overlay]
+false
+false
+EE 04-12-26 22:37:01.123 - [types/wlr_cursor.c:1190] Cannot map device "Power Button" to output (not found in this cursor)
+EE 04-12-26 22:37:01.123 - [types/wlr_cursor.c:1190] Cannot map device "AT Translated Set 2 keyboard" to output (not found in this cursor)
+II 04-12-26 22:37:01.124 - [xwayland/server.c:107] Starting Xwayland on :0
+EE 04-12-26 22:37:01.427 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553ba6a7e0
+Refusing to try glamor on llvmpipe
+XWAYLAND: Disabling GLAMOR support
+EGL setup failed, disabling glamor
+Failed to initialize glamor, falling back to sw
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 708, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Could not resolve keysym XF86KbdInputAssistPrevgrou
+> Warning:          Could not resolve keysym XF86KbdInputAssistNextgrou
+Errors from xkbcomp are not fatal to the X server
+EE 04-12-26 22:37:03.072 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553b91e760
+EE 04-12-26 22:37:03.072 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553b883850
+__DONE_1796423906070__
+[?2004hadmin@neonos:~$ [?2004l
+__DONE_1796423906571__
+[?2004hadmin@neonos:~$ [?2004l
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+-- No entries --
+__DONE_1796423907071__
+[?2004hadmin@neonos:~$ [?2004l
+[+0.00s] DEBUG: Logging to /var/log/lightdm/lightdm.log
+[+0.00s] DEBUG: Starting Light Display Manager 1.32.0, UID=0 PID=1390
+[+0.00s] DEBUG: Loading configuration dirs from /usr/share/lightdm/lightdm.conf.d
+[+0.00s] DEBUG: Loading configuration from /usr/share/lightdm/lightdm.conf.d/01_debian.conf
+[+0.00s] DEBUG: Loading configuration dirs from /usr/local/share/lightdm/lightdm.conf.d
+[+0.00s] DEBUG: Loading configuration dirs from /etc/xdg/lightdm/lightdm.conf.d
+[+0.00s] DEBUG: Loading configuration from /etc/lightdm/lightdm.conf.d/50-neonos.conf
+[+0.00s] DEBUG: Loading configuration from /etc/lightdm/lightdm.conf.d/60-live-autologin.conf
+[+0.00s] DEBUG: Loading configuration from /etc/lightdm/lightdm.conf
+[+0.00s] DEBUG: Registered seat module local
+[+0.00s] DEBUG: Registered seat module xremote
+[+0.00s] DEBUG: Using D-Bus name org.freedesktop.DisplayManager
+[+0.00s] DEBUG: _g_io_module_get_default: Found default implementation local (GLocalVfs) for ���gio-vfs���
+[+0.00s] DEBUG: Monitoring logind for seats
+[+0.00s] DEBUG: New seat added from logind: seat0
+[+0.00s] DEBUG: Seat seat0: Loading properties from config section Seat:*
+[+0.00s] DEBUG: Seat seat0 has property CanMultiSession=no
+[+0.00s] DEBUG: Seat seat0: Starting
+[+0.00s] DEBUG: Seat seat0: Creating user session
+[+0.01s] DEBUG: Loading users from org.freedesktop.Accounts
+[+0.01s] DEBUG: User /org/freedesktop/Accounts/User1000 added
+[+0.03s] DEBUG: Seat seat0: Creating display server of type wayland
+[+0.04s] DEBUG: Could not run plymouth --ping: Failed to execute child process ���plymouth��� (No such file or directory)
+[+0.04s] DEBUG: Using VT 7
+[+0.04s] DEBUG: Seat seat0: Display server ready, starting session authentication
+[+0.04s] DEBUG: Session pid=1399: Started with service 'lightdm-autologin', username 'admin'
+[+0.04s] DEBUG: Acquired bus name org.freedesktop.DisplayManager
+[+0.04s] DEBUG: Registering seat with bus path /org/freedesktop/DisplayManager/Seat0
+[+0.07s] DEBUG: Session pid=1399: Authentication complete with return value 0: Success
+[+0.07s] DEBUG: Seat seat0: Session authenticated, running command
+[+0.07s] DEBUG: Registering session with bus path /org/freedesktop/DisplayManager/Session0
+[+0.07s] DEBUG: Session pid=1399: Running command /etc/X11/Xsession neon-session
+[+0.07s] DEBUG: Creating shared data directory /var/lib/lightdm-data/admin
+[+0.07s] DEBUG: Session pid=1399: Logging to .xsession-errors
+[+0.39s] DEBUG: Activating VT 7
+[+0.40s] DEBUG: Activating login1 session 1
+[+0.40s] DEBUG: Seat seat0 changes active session to 1
+[+0.40s] DEBUG: Session 1 is already active
+__DONE_1796423907571__
+[?2004hadmin@neonos:~$ [?2004l
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=neonos
+autologin-session=neonos
+[Seat:*]
+autologin-user=admin
+autologin-user-timeout=0
+autologin-session=neonos
+__DONE_1796423908071__
+[?2004hadmin@neonos:~$ [?2004l
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit does not give us MaxRealtimePriority, using 1
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit does not give us MinNiceLevel, using 0
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos wireplumber[1431]: mod.rt: RTKit does not give us RTTimeUSecMax, using -1
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit does not give us MaxRealtimePriority, using 1
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit does not give us MaxRealtimePriority, using 1
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit does not give us MinNiceLevel, using 0
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire[1429]: mod.rt: RTKit does not give us RTTimeUSecMax, using -1
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit does not give us MinNiceLevel, using 0
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit error: org.freedesktop.DBus.Error.ServiceUnknown
+Dec 04 22:36:58 neonos pipewire-pulse[1432]: mod.rt: RTKit does not give us RTTimeUSecMax, using -1
+Dec 04 22:36:58 neonos wireplumber[1431]: default: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner
+Dec 04 22:36:58 neonos wireplumber[1431]: spa.bluez5: BlueZ system service is not available
+Dec 04 22:36:58 neonos org.freedesktop.Notifications[1498]: failed to create display
+__DONE_1796423908572__
+[?2004hadmin@neonos:~$ [?2004l
+               total        used        free      shared  buff/cache   available
+Mem:            3921         497        2959          43         718        3424
+Swap:              0           0           0
+__DONE_1796423909072__
+[?2004hadmin@neonos:~$ [?2004l
+total 0
+drwx------ 9 admin admin 360 Dec  4 22:37 .
+drwxr-xr-x 3 root  root   60 Dec  4 22:36 ..
+srw-rw-rw- 1 admin admin   0 Dec  4 22:36 bus
+drwx------ 3 admin admin  60 Dec  4 22:36 dbus-1
+drwx------ 2 admin admin  60 Dec  4 22:37 dconf
+drwx------ 2 admin admin 160 Dec  4 22:36 gnupg
+drwx------ 2 admin admin  40 Dec  4 22:37 gvfs
+drwx------ 2 admin admin  40 Dec  4 22:37 gvfsd
+srw------- 1 admin admin   0 Dec  4 22:36 openssh_agent
+srw-rw-rw- 1 admin admin   0 Dec  4 22:36 pipewire-0
+-rw-rw---- 1 admin admin   0 Dec  4 22:36 pipewire-0.lock
+srw-rw-rw- 1 admin admin   0 Dec  4 22:36 pipewire-0-manager
+-rw-rw---- 1 admin admin   0 Dec  4 22:36 pipewire-0-manager.lock
+srw-rw-rw- 1 admin admin   0 Dec  4 22:36 pk-debconf-socket
+drwxr-xr-x 2 admin admin  80 Dec  4 22:36 pulse
+drwxr-xr-x 6 admin admin 160 Dec  4 22:36 systemd
+srwxrwxr-x 1 admin admin   0 Dec  4 22:37 wayland-1
+-rw-rw---- 1 admin admin   0 Dec  4 22:37 wayland-1.lock
+__DONE_1796423909572__
+[?2004hadmin@neonos:~$ [?2004l
+{
+  "generated": 1796423818,
+  "choice": "auto",
+  "profile": "low",
+  "profile_name": "Low-End (Efficient)",
+  "auto_reasons": [
+    "running in a virtual machine (virtual graphics, no real GPU)"
+  ],
+  "settings": {
+    "animations": "minimal",
+    "animation_speed": 1.0,
+    "blur": false,
+    "shadows": false,
+    "wobbly": false,
+    "transparency": 0.96,
+    "dock_magnify": false,
+    "dock_hover_scale": 1.1,
+    "animated_wallpaper": false,
+    "stats_interval_ms": 2000,
+    "corner_radius": 12
+  },
+  "overridden": [],
+  "theme": {
+    "name": "Neon Dark",
+    "version": 1,
+    "dark": __DONE_1796423910072__
+[?2004hadmin@neonos:~$ [?2004l
+__DONE_1796423910572__
+[?2004hadmin@neonos:~$ [?2004l
+__DONE_1796423929955__
+[?2004hadmin@neonos:~$ [?2004l
+__DONE_1796423950461__
+[?2004hadmin@neonos:~$ [?2004l
+
+(gjs:1877): Gtk-WARNING **: 22:39:11.719: Unable to acquire the address of the accessibility bus: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files. If you are attempting to run GTK without a11y support, GTK_A11Y should be set to 'none'.
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: egl: failed to create dri2 screen
+__DONE_1796423969809__
+[?2004hadmin@neonos:~$ [?2004l
+__DONE_1796423970309__
+[?2004hadmin@neonos:~$ [?2004l
+Applied: profile HIGH (high), theme neon-dark
+__DONE_1796423970810__
+[?2004hadmin@neonos:~$ [?2004l
+Applied: profile HIGH (high), theme cyberpunk
+Applied: profile HIGH (high), theme cyberpunk
+__DONE_1796423987202__
+[?2004hadmin@neonos:~$ [?2004l
+Applied: profile LOW (auto), theme neon-dark
+__DONE_1796424003599__
+[?2004hadmin@neonos:~$ [?2004l
+97076 gjs -m /usr/share/neonos/shell/neon-shell.js
+181564 wayfire -c /home/admin/.config/wayfire.ini
+               total        used        free      shared  buff/cache   available
+Mem:            3921         601        2848          43         725        3320
+Swap:              0           0           0
+__DONE_1796424004099__
+[?2004hadmin@neonos:~$ [?2004l
+EE 04-12-26 22:39:47.464 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553b88a020
+EE 04-12-26 22:39:47.464 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553b883850
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_files is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_launcher is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_light_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_light_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_lock is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_mute is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_screenshot is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_settings is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_terminal is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_volume_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/always_binding_volume_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/binding_light_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/binding_light_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/binding_volume_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/binding_volume_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_files is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_launcher is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_light_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_light_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_lock is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_mute is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_screenshot is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_settings is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_terminal is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_volume_down is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/release_binding_volume_up is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_files is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_launcher is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_lock is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_mute is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_screenshot is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_settings is neither specified nor has a default value
+EE 04-12-26 22:40:03.607 - [src/compound-option.cpp:86] The option command/repeatable_binding_terminal is neither specified nor has a default value
+II 04-12-26 22:40:03.607 - [src/core/output-layout.cpp:526] loaded mode auto
+EE 04-12-26 22:40:03.691 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553b883850
+EE 04-12-26 22:40:03.691 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553bad4710
+EE 04-12-26 22:40:03.809 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553bad4710
+EE 04-12-26 22:40:03.809 - [types/wlr_layer_shell_v1.c:296] A configure is sent to an uninitialized wlr_layer_surface_v1 0x56553bae4ca0
+__DONE_1796424004599__
+[?2004hadmin@neonos:~$ 
