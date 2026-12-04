@@ -12,7 +12,7 @@ npm ci --no-audit --no-fund
 npm run check
 
 echo "==> 2/4 Copying NeonOS files into the image"
-rm -rf "$INC/usr/bin" "$INC/usr/lib/neonos" "$INC/usr/share/applications" "$INC/usr/share/neonos" "$INC/usr/share/wayland-sessions" "$INC/usr/share/polkit-1"
+rm -rf "$INC/usr/bin" "$INC/usr/lib/neonos" "$INC/usr/lib/live" "$INC/usr/share/applications" "$INC/usr/share/neonos" "$INC/usr/share/wayland-sessions" "$INC/usr/share/polkit-1"
 install -Dm755 "$ROOT/system/bin/neon-profile"  "$INC/usr/bin/neon-profile"
 install -Dm755 "$ROOT/system/bin/neon-hwdetect" "$INC/usr/bin/neon-hwdetect"
 install -Dm755 "$ROOT/system/bin/neon-session"  "$INC/usr/bin/neon-session"
@@ -24,6 +24,7 @@ install -Dm644 "$ROOT/shell/dist/neon-shell.js" "$INC/usr/share/neonos/shell/neo
 install -Dm644 "$ROOT/shell/dist/neon-settings.js" "$INC/usr/share/neonos/shell/neon-settings.js"
 for f in "$ROOT"/session/applications/*.desktop; do install -Dm644 "$f" "$INC/usr/share/applications/$(basename "$f")"; done
 install -Dm644 "$ROOT/session/neonos.desktop"   "$INC/usr/share/wayland-sessions/neonos.desktop"
+install -Dm755 "$ROOT/session/live/1999-neonos-autologin" "$INC/usr/lib/live/config/1999-neonos-autologin"
 for f in "$ROOT"/system/profiles/*.json;   do install -Dm644 "$f" "$INC/usr/share/neonos/profiles/$(basename "$f")"; done
 for f in "$ROOT"/shell/themes/*.json;      do install -Dm644 "$f" "$INC/usr/share/neonos/themes/$(basename "$f")"; done
 for f in "$ROOT"/system/wallpapers/*.png;      do install -Dm644 "$f" "$INC/usr/share/neonos/wallpapers/$(basename "$f")"; done

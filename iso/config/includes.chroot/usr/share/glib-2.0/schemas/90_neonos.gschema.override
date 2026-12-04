@@ -1,6 +1,0 @@
-[org.gnome.desktop.interface]
-icon-theme='Papirus-Dark'
-gtk-theme='Adwaita-dark'
-color-scheme='prefer-dark'
-font-name='Inter 10'
-monospace-font-name='JetBrains Mono 10'

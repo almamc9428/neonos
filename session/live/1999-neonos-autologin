@@ -1,0 +1,10 @@
+#!/bin/sh
+# NeonOS live USB only: log the live user straight into the desktop.
+# live-config runs this at live boot. It is NOT part of an installed system.
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/60-live-autologin.conf <<CONF
+[Seat:*]
+autologin-user=admin
+autologin-user-timeout=0
+autologin-session=neonos
+CONF

@@ -22,6 +22,8 @@ echo "gpu: $(ls /dev/dri 2>/dev/null | tr '\n' ' ')"
 if [ "$VIRT" != "none" ]; then
   # VMs: the mouse pointer is invisible/glitchy with hardware cursors.
   export WLR_NO_HARDWARE_CURSORS=1
+  # VM graphics drivers crash GTK's GPU renderers; CPU drawing is stable there.
+  export GSK_RENDERER=cairo
 fi
 
 # Create Documents, Downloads, Pictures... on first login.

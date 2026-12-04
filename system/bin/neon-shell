@@ -15,6 +15,11 @@ if [ $# -gt 0 ]; then exec gjs -m "$JS" "$@"; fi
 # No arguments = main shell. Restart it if it crashes (max 5 quick crashes).
 crashes=0
 while [ $crashes -lt 5 ]; do
+  # After 2 crashes, switch GTK to simple CPU drawing (fixes broken GPU/VM drivers).
+  if [ $crashes -ge 2 ] && [ "${GSK_RENDERER:-}" != "cairo" ]; then
+    echo "neon-shell: switching to safe drawing mode (GSK_RENDERER=cairo)" >&2
+    export GSK_RENDERER=cairo
+  fi
   start=$(date +%s)
   gjs -m "$JS" && exit 0
   [ $(( $(date +%s) - start )) -gt 30 ] && crashes=0
