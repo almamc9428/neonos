@@ -112,6 +112,15 @@ class Profile(unittest.TestCase):
         self.assertNotIn(" blur", ini.split("plugins =")[1].split("\n")[0])
         self.assertEqual(self.eff()["theme"]["id"], "matrix-green")
 
+    def test_wayfire_colors_are_float_format(self):
+        self.run_cmd("theme", "cyberpunk")
+        ini = open(os.path.join(self.tmp.name, "wayfire.ini")).read()
+        line = [l for l in ini.splitlines() if l.startswith("active_color")][0]
+        parts = line.split("=")[1].split()
+        self.assertEqual(len(parts), 4)
+        for p in parts:
+            self.assertTrue(0.0 <= float(p) <= 1.0)
+
     def test_overrides_are_saved_per_profile(self):
         self.run_cmd("set", "low")
         self.assertEqual(self.run_cmd("override", "blur", "on")[0], 0)

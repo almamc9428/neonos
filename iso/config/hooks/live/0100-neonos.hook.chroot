@@ -4,6 +4,10 @@ set -e
 chmod 755 /usr/bin/neon-* /usr/lib/neonos/neon-helper
 chown root:root /usr/lib/neonos/neon-helper
 glib-compile-schemas /usr/share/glib-2.0/schemas
+# Show the installer as "Install NeonOS" (Debian's launcher entry says "Install Debian").
+for f in /usr/share/applications/*.desktop; do
+  grep -q "Install Debian" "$f" 2>/dev/null && sed -i 's/Install Debian/Install NeonOS/g' "$f"
+done
 # Firewall ON by default (blocks incoming, allows outgoing).
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 systemctl enable ufw.service || true

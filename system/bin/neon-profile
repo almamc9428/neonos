@@ -269,6 +269,12 @@ def keyboard_layout():
     return "us"
 
 
+def wf_color(hex_):
+    """Wayfire colour format: four floats 'r g b a' (0..1)."""
+    n = int(hex_.lstrip("#"), 16)
+    return f"{((n >> 16) & 255) / 255:.3f} {((n >> 8) & 255) / 255:.3f} {(n & 255) / 255:.3f} 1.000"
+
+
 def wayfire_ini(eff):
     s = eff["settings"]
     c = eff["theme"]["colors"]
@@ -305,8 +311,8 @@ def wayfire_ini(eff):
         f"touchpad_cursor_speed = {float(eff['input']['mouse_speed']):.2f}",
         "",
         "[decoration]",
-        f"active_color = {c['accent']}FF",
-        f"inactive_color = {c['surface']}FF",
+        f"active_color = {wf_color(c['accent'])}",
+        f"inactive_color = {wf_color(c['surface'])}",
         "border_size = 1", "title_height = 28",
         "font = Inter 10",
         "button_order = minimize maximize close",
@@ -318,7 +324,7 @@ def wayfire_ini(eff):
         "",
         "[blur]",
         "method = kawase", "kawase_iterations = 3", "kawase_offset = 2.5",
-        'blur_by_default = (type is "toplevel") | (type is "panel")',
+        'blur_by_default = type is "toplevel"',
         "",
         "[wobbly]", "friction = 3.0", "spring_k = 8.0",
         "",
