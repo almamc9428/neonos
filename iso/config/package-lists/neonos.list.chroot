@@ -3,6 +3,14 @@ linux-image-amd64
 live-boot
 live-config
 live-config-systemd
+user-setup
+libpam-systemd
+dbus
+procps
+psmisc
+xdg-utils
+less
+nano
 systemd-sysv
 sudo
 locales
@@ -23,6 +31,13 @@ amd64-microcode
 # ---- graphics / desktop foundation ----
 wayfire
 xwayland
+xserver-xorg
+xserver-xorg-input-libinput
+libgl1-mesa-dri
+libegl1
+libgles2
+accountsservice
+fonts-dejavu-core
 mesa-vulkan-drivers
 mesa-va-drivers
 intel-media-va-driver
@@ -54,6 +69,7 @@ python3
 
 # ---- hardware: network, audio, bluetooth, power ----
 network-manager
+wpasupplicant
 network-manager-gnome
 pipewire-audio
 wireplumber
