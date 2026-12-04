@@ -68,6 +68,12 @@ class HwDetect(unittest.TestCase):
     def test_strong_igpu_laptop_is_high(self):
         self.assertEqual(self.rec(16000, 16, [("0x8086", "i915", None)])["recommended"], "high")
 
+    def test_virtual_machine_is_low(self):
+        r = self.rec(32000, 16, [("0x1af4", "virtio-pci", None)])
+        self.assertEqual(r["recommended"], "low")
+        self.assertTrue(r["gpus"][0]["virtual"])
+        self.assertIn("virtual machine", r["reasons"][0])
+
     def test_8gb_quad_core_is_low(self):
         self.assertEqual(self.rec(8000, 4, [("0x8086", "i915", None)])["recommended"], "low")
 

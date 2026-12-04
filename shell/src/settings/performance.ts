@@ -51,7 +51,7 @@ export function performancePage(eff: Effective, rebuild: () => void): any {
   run(['neon-hwdetect', '--json']).then(out => {
     try {
       const hw = JSON.parse(out ?? '');
-      const gpus = hw.gpus.map((x: any) => `${x.vendor.toUpperCase()} ${x.integrated ? 'integrated' : 'dedicated'} (driver: ${x.driver})`).join(', ') || 'none found';
+      const gpus = hw.gpus.map((x: any) => `${x.vendor.toUpperCase()} ${x.virtual ? 'virtual' : x.integrated ? 'integrated' : 'dedicated'} (driver: ${x.driver})`).join(', ') || 'none found';
       info.set_label(`CPU:  ${hw.cpu.model} — ${hw.cpu.threads} threads\nRAM:  ${(hw.ram.total_mb / 1024).toFixed(1)} GB\nGPU:  ${gpus}\nBattery: ${hw.battery ? 'yes' : 'no'}\nRecommended: ${hw.recommended.toUpperCase()} — ${hw.reasons.join('; ')}`);
     } catch (_e) { info.set_label('Hardware detection is not available (neon-hwdetect missing).'); }
   });

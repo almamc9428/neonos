@@ -21,7 +21,9 @@ export interface LayerOpts {
 }
 
 export function layerWindow(child: any, o: LayerOpts): any {
-  const win = new Gtk.ApplicationWindow({ application: o.app, css_classes: ['neon-layer'], resizable: false });
+  // Note: must stay resizable, or GTK ignores the compositor's size and the
+  // top bar shrinks to its content width instead of spanning the screen.
+  const win = new Gtk.ApplicationWindow({ application: o.app, css_classes: ['neon-layer'] });
   win.set_child(child);
   LS.init_for_window(win);
   LS.set_namespace(win, `neonos-${o.name}`);

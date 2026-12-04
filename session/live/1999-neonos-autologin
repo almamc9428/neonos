@@ -8,3 +8,6 @@ autologin-user=admin
 autologin-user-timeout=0
 autologin-session=neonos
 CONF
+
+# Show "Admin" instead of Debian's default "Debian Live user".
+if id admin >/dev/null 2>&1; then usermod -c Admin admin 2>/dev/null || true; fi

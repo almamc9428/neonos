@@ -18,6 +18,8 @@ import re
 import sys
 
 GPU_VENDORS = {"0x8086": "intel", "0x1002": "amd", "0x10de": "nvidia"}
+# Virtual machine graphics (QEMU/virtio, VMware, VirtualBox, QEMU std VGA, Hyper-V)
+VIRTUAL_VENDORS = {"0x1af4": "virtio", "0x15ad": "vmware", "0x80ee": "virtualbox", "0x1234": "qemu", "0x1414": "hyperv"}
 
 
 def read(root, path, default=""):
@@ -61,13 +63,14 @@ def gpu_info(root):
             driver = os.path.basename(os.readlink(drv_link))
         else:  # tests use a plain file instead of a symlink
             driver = read(root, f"/sys/class/drm/{card}/device/driver_name").strip()
-        vendor = GPU_VENDORS.get(vendor_id, "other")
+        vendor = GPU_VENDORS.get(vendor_id) or VIRTUAL_VENDORS.get(vendor_id, "other")
         # A GPU sitting on the CPU's bus 00:02.0 is Intel's integrated one.
         boot_vga = read(root, f"/sys/class/drm/{card}/device/boot_vga").strip() == "1"
         integrated = vendor == "intel" or (vendor == "amd" and _amd_is_apu(root, card))
         gpus.append({
             "card": card, "vendor": vendor, "driver": driver or "none",
             "integrated": integrated, "primary": boot_vga,
+            "virtual": vendor_id in VIRTUAL_VENDORS,
         })
     return gpus
 
@@ -88,6 +91,9 @@ def recommend(cpu, ram, gpus):
     discrete = [g for g in gpus if not g["integrated"] and g["vendor"] in ("amd", "nvidia")]
     good_driver = [g for g in discrete if g["driver"] in ("amdgpu", "nvidia")]
 
+    if gpus and all(g.get("virtual") for g in gpus):
+        reasons.append("running in a virtual machine (virtual graphics, no real GPU)")
+        return "low", reasons
     if ram_gb < 7:
         reasons.append(f"{ram_gb:.1f} GB RAM is below 8 GB")
         return "low", reasons
@@ -139,7 +145,7 @@ def main(argv=None):
     print(f"CPU : {info['cpu']['model']} ({info['cpu']['threads']} threads)")
     print(f"RAM : {info['ram']['total_mb']} MB")
     for g in info["gpus"] or [{"vendor": "none", "driver": "-", "integrated": False, "card": "-"}]:
-        kind = "integrated" if g["integrated"] else "discrete"
+        kind = "virtual" if g.get("virtual") else "integrated" if g["integrated"] else "discrete"
         print(f"GPU : {g['vendor']} ({kind}, driver: {g['driver']})")
     print(f"Recommended profile: {info['recommended'].upper()}")
     for r in info["reasons"]:

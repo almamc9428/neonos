@@ -87,7 +87,8 @@ export class Launcher {
     const now = GLib.DateTime.new_now_local();
     const h = now.get_hour();
     const part = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    const name = (GLib.get_real_name() && GLib.get_real_name() !== 'Unknown' ? GLib.get_real_name() : GLib.get_user_name()).split(' ')[0];
+    const real = String(GLib.get_real_name() ?? '').split(',')[0].trim();
+    const name = (real && real !== 'Unknown' && !/live user/i.test(real) ? real : GLib.get_user_name()).split(' ')[0];
     this.time.set_label(now.format('%H:%M'));
     this.hello.set_label(`${part}, ${name} — ${now.format('%A, %-d %B')}`);
   }
